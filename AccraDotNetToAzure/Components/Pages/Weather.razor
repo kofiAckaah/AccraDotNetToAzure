@@ -1,0 +1,62 @@
+﻿@page "/weather"
+@using AccraDotNetToAzure.Entities
+@using AccraDotNetToAzure.Services.Interfaces
+
+@attribute [StreamRendering]
+@inject ITodoService todoService
+
+<PageTitle>TODO LIST</PageTitle>
+
+<h1>TODO LIST</h1>
+
+<p>This component demonstrates showing data.</p>
+
+@if (!todoItems.Any())
+{
+    <p><em>No todo tasks to display.</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th hidden>ID</th>
+                <th>Title</th>
+                <th aria-label="Description">Description</th>
+                <th aria-label="Status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in todoItems)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.Title </td>
+                    <td>@item.Description</td>
+                    <td>@item.IsCompleted</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private WeatherForecast[]? forecasts;
+    private List<TodoItem> todoItems = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Simulate asynchronous loading to demonstrate streaming rendering
+        await Task.Delay(500);
+
+        todoItems = await todoService.GetAllItemsTodo();
+    }
+
+    private class WeatherForecast
+    {
+        public DateOnly Date { get; set; }
+        public int TemperatureC { get; set; }
+        public string? Summary { get; set; }
+        public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    }
+}
